@@ -101,6 +101,44 @@ Fluxo central: o controller recebe o código de barras, o `EstoqueService` abre
 transação, relê o saldo, valida, grava o movimento, atualiza o saldo e chama o
 `AlertaService` para abrir ou resolver alerta no mesmo commit.
 
+## Publicação em contêiner (Dokploy ou VPS)
+
+**Ressalva de arquitetura:** o Giro Certo foi projetado para rodar **local**, no
+notebook da loja, sem internet. O contêiner existe para publicar uma instância de
+demonstração, usada na auditoria do projeto e em apresentação. Ele não substitui
+o modelo de produção definido com o parceiro: em nuvem, o SQLite deixa de ser
+local e o sistema passa a depender de rede, que é justamente a restrição que
+motivou a escolha de um banco embarcado.
+
+```bash
+docker build -t giro-certo:0.1.0 .
+
+docker run -d --name giro-certo \
+  -p 8080:8080 \
+  -v giro-certo-dados:/app/dados \
+  -e GIROCERTO_SENHA_INICIAL='troque-esta-senha' \
+  -e GIROCERTO_DEMO=true \
+  -e GIROCERTO_COOKIE_SECURE=false \
+  giro-certo:0.1.0
+```
+
+Variáveis aceitas:
+
+| Variável | Efeito | Padrão |
+|---|---|---|
+| `PORT` | porta interna do Tomcat | `8080` |
+| `GIROCERTO_DB` | caminho do arquivo SQLite | `/app/dados/girocerto.db` |
+| `GIROCERTO_SENHA_INICIAL` | senha do admin criado no primeiro start | `admin123` |
+| `GIROCERTO_DEMO` | carrega catálogo fictício quando a base está vazia | `false` |
+| `GIROCERTO_COOKIE_SECURE` | cookie de sessão só em HTTPS | `true` |
+
+No Dokploy: criar aplicação do tipo Docker, apontar o repositório, definir o
+Dockerfile na raiz, expor a porta **8080**, montar um volume em **/app/dados**
+(sem isso o banco é perdido a cada deploy, porque o plano gratuito e o contêiner
+não guardam estado) e configurar as variáveis acima. A imagem já traz
+`HEALTHCHECK` apontando para `/login`, então o painel mostra `healthy` quando a
+aplicação responde.
+
 ## Decisões que valem registro
 
 - **SQLite** porque a loja tem uma pessoa no balcão e internet instável. O banco
