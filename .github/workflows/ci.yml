@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-e-testes:
+    name: Build e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compilar e executar testes com cobertura
+        run: mvn -B --no-transfer-progress verify
+
+      - name: Publicar resumo dos testes
+        if: always()
+        run: |
+          echo "### Resultado da suíte" >> $GITHUB_STEP_SUMMARY
+          for f in target/surefire-reports/*.txt; do
+            [ -e "$f" ] || continue
+            grep -E "Tests run" "$f" | head -1 >> $GITHUB_STEP_SUMMARY
+          done
+
+      - name: Guardar relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco
+          if-no-files-found: ignore
