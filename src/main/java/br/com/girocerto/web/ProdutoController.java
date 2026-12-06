@@ -4,6 +4,7 @@ import br.com.girocerto.domain.Produto;
 import br.com.girocerto.repository.MovimentoRepository;
 import br.com.girocerto.repository.ProdutoRepository;
 import br.com.girocerto.service.RegraNegocioException;
+import br.com.girocerto.util.Texto;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -59,7 +60,7 @@ public class ProdutoController {
         if (resultado.hasErrors()) {
             return formErro(model, form, false);
         }
-        long id = produtos.inserir(form.getCodigoBarras().trim(), form.getNome().trim(), form.getCategoria(),
+        long id = produtos.inserir(form.getCodigoBarras().trim(), Texto.limpar(form.getNome()), form.getCategoria(),
                 form.getUnidade(), form.getCusto(), form.getPreco(), form.getSaldoInicial(),
                 form.getEstoqueMinimo(), form.getValidade());
         redirect.addFlashAttribute("sucesso", "Produto cadastrado com sucesso.");
@@ -94,7 +95,7 @@ public class ProdutoController {
         if (resultado.hasErrors()) {
             return formErro(model, form, true);
         }
-        produtos.atualizar(id, form.getNome().trim(), form.getCategoria(), form.getUnidade(),
+        produtos.atualizar(id, Texto.limpar(form.getNome()), form.getCategoria(), form.getUnidade(),
                 form.getCusto(), form.getPreco(), form.getEstoqueMinimo(), form.getValidade());
         redirect.addFlashAttribute("sucesso", "Produto atualizado.");
         return "redirect:/produtos";

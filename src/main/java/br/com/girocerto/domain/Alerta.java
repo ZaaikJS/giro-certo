@@ -8,7 +8,7 @@ public record Alerta(
         Long id,
         Long produtoId,
         String produtoNome,
-        String tipo,
+        TipoAlerta tipo,
         String status,
         BigDecimal saldo,
         BigDecimal estoqueMinimo,
@@ -17,15 +17,15 @@ public record Alerta(
         LocalDateTime resolvidoEm) {
 
     public boolean isRuptura() {
-        return "RUPTURA".equals(tipo);
+        return tipo == TipoAlerta.RUPTURA;
     }
 
     public boolean isVencimento() {
-        return "VALIDADE".equals(tipo);
+        return tipo == TipoAlerta.VALIDADE;
     }
 
     public boolean isRisco() {
-        return "RISCO".equals(tipo);
+        return tipo == TipoAlerta.RISCO;
     }
 
     public long diasParaVencer() {

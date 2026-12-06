@@ -2,6 +2,7 @@ package br.com.girocerto.service;
 
 import br.com.girocerto.domain.Alerta;
 import br.com.girocerto.domain.Produto;
+import br.com.girocerto.domain.TipoAlerta;
 import br.com.girocerto.repository.AlertaRepository;
 import br.com.girocerto.repository.ProdutoRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,42 +33,42 @@ public class AlertaService {
     /** Gera alerta de ruptura ou de risco conforme o saldo apos a movimentacao. */
     public void sincronizarPorSaldo(Produto produto, BigDecimal saldo) {
         if (saldo.compareTo(BigDecimal.ZERO) <= 0) {
-            alertas.abrir(produto.id(), "RUPTURA");
-            alertas.resolverPorProduto(produto.id(), "RISCO");
+            alertas.abrir(produto.id(), TipoAlerta.RUPTURA);
+            alertas.resolverPorProduto(produto.id(), TipoAlerta.RISCO);
             return;
         }
         if (produto.estoqueMinimo() != null && saldo.compareTo(produto.estoqueMinimo()) <= 0) {
-            alertas.abrir(produto.id(), "RISCO");
+            alertas.abrir(produto.id(), TipoAlerta.RISCO);
         } else {
-            alertas.resolverPorProduto(produto.id(), "RISCO");
+            alertas.resolverPorProduto(produto.id(), TipoAlerta.RISCO);
         }
-        alertas.resolverPorProduto(produto.id(), "RUPTURA");
+        alertas.resolverPorProduto(produto.id(), TipoAlerta.RUPTURA);
     }
 
     /** Resolve alertas de estoque quando a entrada devolve o saldo para a faixa segura. */
     public void resolverPorSaldo(long produtoId, BigDecimal saldo, BigDecimal minimo) {
         if (saldo.compareTo(BigDecimal.ZERO) > 0) {
-            alertas.resolverPorProduto(produtoId, "RUPTURA");
+            alertas.resolverPorProduto(produtoId, TipoAlerta.RUPTURA);
         }
         if (minimo != null && saldo.compareTo(minimo) > 0) {
-            alertas.resolverPorProduto(produtoId, "RISCO");
+            alertas.resolverPorProduto(produtoId, TipoAlerta.RISCO);
         }
     }
 
     /** Percorre os produtos com validade proxima e garante o alerta correspondente. */
     public int sincronizarValidades() {
-        int criados = 0;
+        int avaliados = 0;
         LocalDate limite = LocalDate.now().plusDays(diasAlertaValidade);
         for (Produto produto : produtos.comValidadeProxima(limite)) {
-            alertas.abrir(produto.id(), "VALIDADE");
-            criados++;
+            alertas.abrir(produto.id(), TipoAlerta.VALIDADE);
+            avaliados++;
         }
-        return criados;
+        return avaliados;
     }
 
     public List<Alerta> listar(String tipo) {
         sincronizarValidades();
-        return alertas.abertos(tipo);
+        return alertas.abertos(TipoAlerta.de(tipo));
     }
 
     public long contarAbertos() {

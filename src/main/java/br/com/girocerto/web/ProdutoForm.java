@@ -12,6 +12,7 @@ import java.time.LocalDate;
 public class ProdutoForm {
 
     @NotBlank(message = "Informe o código de barras.")
+    @Pattern(regexp = "^[0-9]{4,14}$", message = "Use de 4 a 14 dígitos, sem espaços ou letras.")
     @Size(max = 14, message = "O código deve ter no máximo 14 caracteres.")
     private String codigoBarras;
 

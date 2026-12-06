@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 public record Movimento(
         Long id,
         Long produtoId,
-        String tipo,
+        TipoMovimento tipo,
         BigDecimal quantidade,
         BigDecimal saldoApos,
         String origem,
