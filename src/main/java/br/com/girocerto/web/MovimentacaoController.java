@@ -73,7 +73,9 @@ public class MovimentacaoController {
                     form.getTipo(), produto.id(), form.getQuantidade(),
                     form.getSaldoContado(), form.getObservacao(), usuarioId);
             redirect.addFlashAttribute("sucesso", r.mensagem());
-            return "redirect:/movimentacao";
+            // Mantem o produto na tela depois da confirmacao, para a operadora
+            // conferir o saldo novo sem precisar ler o codigo de novo.
+            return "redirect:/movimentacao?codigo=" + produto.codigoBarras();
         } catch (RegraNegocioException | IllegalArgumentException e) {
             return comErro(model, form, produto, e.getMessage());
         }

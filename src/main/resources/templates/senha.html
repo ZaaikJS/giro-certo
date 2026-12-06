@@ -21,12 +21,12 @@
     <div><strong th:text="${erro}">Erro</strong></div>
   </div>
 
-  <form class="painel" th:action="@{/senha}" method="post" style="max-width:520px;">
-    <div style="margin-bottom:16px;">
+  <form class="painel max-520" th:action="@{/senha}" method="post">
+    <div class="mb-16">
       <label for="senhaAtual">Senha atual</label>
       <input class="campo" type="password" id="senhaAtual" name="senhaAtual" autocomplete="current-password" required>
     </div>
-    <div style="margin-bottom:16px;">
+    <div class="mb-16">
       <label for="novaSenha">Nova senha</label>
       <input class="campo" type="password" id="novaSenha" name="novaSenha" minlength="8"
              autocomplete="new-password" required>

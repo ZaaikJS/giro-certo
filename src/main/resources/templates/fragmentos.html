@@ -10,7 +10,7 @@
   <div class="topo-direita">
     <span sec:authentication="name">operadora</span>
     <a class="pilula" href="/alertas" th:text="${alertasAbertos != null ? alertasAbertos + ' alertas abertos' : 'Alertas'}">Alertas</a>
-    <form th:action="@{/logout}" method="post" style="margin:0">
+    <form th:action="@{/logout}" method="post" class="sem-margem">
       <button class="botao-sair" type="submit">Sair</button>
     </form>
   </div>

@@ -26,15 +26,15 @@
 
   <div class="resumos">
     <a class="resumo" th:href="@{/alertas(tipo='RUPTURA')}">
-      <span class="num" style="color:#B3261E" th:text="${totalRuptura}">0</span>
+      <span class="num num-ruptura" th:text="${totalRuptura}">0</span>
       <span class="rot">Ruptura</span>
     </a>
     <a class="resumo" th:href="@{/alertas(tipo='VALIDADE')}">
-      <span class="num" style="color:#9A6400" th:text="${totalValidade}">0</span>
+      <span class="num num-validade" th:text="${totalValidade}">0</span>
       <span class="rot">Validade</span>
     </a>
     <a class="resumo" th:href="@{/alertas(tipo='RISCO')}">
-      <span class="num" style="color:#A64B0B" th:text="${totalRisco}">0</span>
+      <span class="num num-risco" th:text="${totalRisco}">0</span>
       <span class="rot">Risco</span>
     </a>
   </div>
@@ -46,7 +46,7 @@
     <a th:href="@{/alertas(tipo='RISCO')}" th:classappend="${filtro == 'RISCO'} ? 'ativo'">Risco</a>
   </nav>
 
-  <p class="ajuda" th:if="${#lists.isEmpty(alertas)}" style="margin-top:16px;">
+  <p class="ajuda mt-16" th:if="${#lists.isEmpty(alertas)}">
     Nenhuma pendência aberta. O estoque está em dia.
   </p>
 

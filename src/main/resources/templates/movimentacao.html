@@ -28,7 +28,7 @@
 
   <form th:action="@{/movimentacao}" method="post" th:object="${form}">
     <div class="colunas">
-      <section class="painel" style="margin-top:0;">
+      <section class="painel mt-0">
         <h2>Produto</h2>
 
         <label for="codigoBarras">Código de barras</label>
@@ -40,9 +40,9 @@
         <p class="erro-campo" id="erro-codigo" th:if="${#fields.hasErrors('codigoBarras')}"
            th:errors="*{codigoBarras}"></p>
 
-        <div class="resumo" style="display:block;margin-top:16px;" th:if="${produto}">
+        <div class="caixa-produto" th:if="${produto}">
           <strong class="produto-nome" th:text="${produto.nome}">Produto</strong>
-          <p class="detalhe" style="margin-top:6px;">
+          <p class="detalhe mt-6">
             Unidade <span th:text="${produto.unidade}">UN</span> &middot;
             Saldo <strong th:text="${#numbers.formatDecimal(produto.saldo,1,3)}">0</strong> &middot;
             Preço R$ <span th:text="${#numbers.formatDecimal(produto.preco,1,2)}">0,00</span>
@@ -53,12 +53,12 @@
           <p class="detalhe">Estoque mínimo <span th:text="${#numbers.formatDecimal(produto.estoqueMinimo,1,3)}">0</span></p>
         </div>
 
-        <p class="ajuda" th:unless="${produto}" style="margin-top:14px;">
+        <p class="ajuda mt-14" th:unless="${produto}">
           O cartão do produto aparece aqui depois da leitura do código.
         </p>
       </section>
 
-      <section class="painel" style="margin-top:0;">
+      <section class="painel mt-0">
         <h2>Movimentação</h2>
 
         <label for="tipo">Tipo de movimentação</label>
@@ -68,7 +68,7 @@
           <option value="AJUSTE">Ajuste de inventário</option>
         </select>
 
-        <div style="margin-top:16px;">
+        <div class="mt-16">
           <label for="quantidade">Quantidade</label>
           <input class="campo" id="quantidade" th:field="*{quantidade}" inputmode="decimal"
                  th:classappend="${#fields.hasErrors('quantidade')} ? 'erro'">
@@ -76,13 +76,13 @@
           <p class="erro-campo" th:if="${#fields.hasErrors('quantidade')}" th:errors="*{quantidade}"></p>
         </div>
 
-        <div style="margin-top:16px;">
+        <div class="mt-16">
           <label for="saldoContado">Saldo contado (somente para ajuste de inventário)</label>
           <input class="campo" id="saldoContado" th:field="*{saldoContado}" inputmode="decimal">
           <p class="ajuda">Informe o saldo conferido na prateleira. A diferença vira um ajuste registrado.</p>
         </div>
 
-        <div style="margin-top:16px;">
+        <div class="mt-16">
           <label for="observacao">Justificativa do ajuste</label>
           <input class="campo" id="observacao" th:field="*{observacao}" maxlength="200">
           <p class="ajuda">Obrigatória apenas quando o tipo for ajuste de inventário.</p>

@@ -9,14 +9,14 @@
 <body>
 
 <div class="login-tela">
-  <main class="login-cartao" style="padding:0;border:none;max-width:420px;">
+  <main class="login-cartao login-limpo">
     <div class="marca-login">
       <strong>Giro Certo</strong>
       <span>Casa de Ração - Quase Tudo</span>
     </div>
 
     <h1>Entrar no sistema</h1>
-    <p class="subtitulo" style="margin-bottom:20px;">Use o usuário e a senha cadastrados.</p>
+    <p class="subtitulo mb-20">Use o usuário e a senha cadastrados.</p>
 
     <div class="faixa erro" th:if="${param.erro}">
       <span class="simbolo" aria-hidden="true">!</span>
@@ -30,19 +30,19 @@
         <span>Você saiu do sistema com segurança.</span></div>
     </div>
 
-    <form th:action="@{/login}" method="post" style="margin-top:18px;">
-      <div style="margin-bottom:16px;">
+    <form th:action="@{/login}" method="post" class="mt-18">
+      <div class="mb-16">
         <label for="username">Usuário</label>
         <input class="campo" id="username" name="username" autocomplete="username" required autofocus>
       </div>
-      <div style="margin-bottom:8px;">
+      <div class="mb-8">
         <label for="password">Senha</label>
         <input class="campo" type="password" id="password" name="password" autocomplete="current-password" required>
       </div>
-      <button class="botao primario" type="submit" style="width:100%;margin-top:14px;">Entrar</button>
+      <button class="botao primario login-botao" type="submit">Entrar</button>
     </form>
 
-    <p class="ajuda" style="margin-top:18px;">Esqueceu a senha? Fale com o administrador da loja.</p>
+    <p class="ajuda mt-18">Esqueceu a senha? Fale com o administrador da loja.</p>
   </main>
 </div>
 

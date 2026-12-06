@@ -19,8 +19,7 @@
     a <span th:text="${#temporals.format(fim,'dd/MM/yyyy')}">--</span>
   </p>
 
-  <form class="painel" th:action="@{/relatorio}" method="get"
-        style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+  <form class="painel form-inline" th:action="@{/relatorio}" method="get">
     <div>
       <label for="inicio">Início</label>
       <input class="campo" type="date" id="inicio" name="inicio" th:value="${inicio}">
@@ -61,7 +60,7 @@
       </tbody>
     </table>
 
-    <p class="ajuda" style="margin-top:14px;">
+    <p class="ajuda mt-14">
       Classe A: itens que somam até 80% do valor movimentado. Classe B: até 95%. Classe C: o restante.
     </p>
   </div>

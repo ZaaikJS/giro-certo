@@ -21,8 +21,8 @@
     <div><strong th:text="${sucesso}">Mensagem</strong></div>
   </div>
 
-  <form class="painel" th:action="@{/produtos}" method="get" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
-    <div style="flex:1;min-width:240px;">
+  <form class="painel form-inline" th:action="@{/produtos}" method="get">
+    <div class="campo-flex">
       <label for="q">Buscar por nome ou código</label>
       <input class="campo" id="q" name="q" th:value="${filtro}" autocomplete="off">
     </div>

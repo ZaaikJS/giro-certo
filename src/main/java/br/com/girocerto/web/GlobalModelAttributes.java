@@ -19,6 +19,9 @@ public class GlobalModelAttributes {
     @ModelAttribute("alertasAbertos")
     public long alertasAbertos() {
         try {
+            // Sincroniza antes de contar para o cabecalho e o corpo da pagina
+            // mostrarem o mesmo numero de pendencias.
+            alertas.sincronizarValidades();
             return alertas.contarAbertos();
         } catch (RuntimeException e) {
             return 0;
