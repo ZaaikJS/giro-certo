@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alertas - Giro Certo</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<header th:replace="~{fragmentos :: topo}"></header>
+<nav th:replace="~{fragmentos :: menu('alertas')}"></nav>
+
+<main>
+  <p class="subtitulo"><a th:href="@{/}">Início</a> &gt; Alertas</p>
+  <h1>Alertas abertos</h1>
+  <p class="subtitulo">
+    <span th:text="${#lists.size(alertas)}">0</span> pendência(s) encontrada(s).
+    Resolva na ordem exibida.
+  </p>
+
+  <div class="faixa sucesso" th:if="${sucesso}">
+    <span class="simbolo" aria-hidden="true">&#10003;</span>
+    <div><strong th:text="${sucesso}">Mensagem</strong></div>
+  </div>
+
+  <div class="resumos">
+    <a class="resumo" th:href="@{/alertas(tipo='RUPTURA')}">
+      <span class="num" style="color:#B3261E" th:text="${totalRuptura}">0</span>
+      <span class="rot">Ruptura</span>
+    </a>
+    <a class="resumo" th:href="@{/alertas(tipo='VALIDADE')}">
+      <span class="num" style="color:#9A6400" th:text="${totalValidade}">0</span>
+      <span class="rot">Validade</span>
+    </a>
+    <a class="resumo" th:href="@{/alertas(tipo='RISCO')}">
+      <span class="num" style="color:#A64B0B" th:text="${totalRisco}">0</span>
+      <span class="rot">Risco</span>
+    </a>
+  </div>
+
+  <nav class="filtros" aria-label="Filtrar alertas por tipo">
+    <a th:href="@{/alertas}" th:classappend="${filtro == ''} ? 'ativo'">Todos</a>
+    <a th:href="@{/alertas(tipo='RUPTURA')}" th:classappend="${filtro == 'RUPTURA'} ? 'ativo'">Ruptura</a>
+    <a th:href="@{/alertas(tipo='VALIDADE')}" th:classappend="${filtro == 'VALIDADE'} ? 'ativo'">Validade</a>
+    <a th:href="@{/alertas(tipo='RISCO')}" th:classappend="${filtro == 'RISCO'} ? 'ativo'">Risco</a>
+  </nav>
+
+  <p class="ajuda" th:if="${#lists.isEmpty(alertas)}" style="margin-top:16px;">
+    Nenhuma pendência aberta. O estoque está em dia.
+  </p>
+
+  <div class="lista">
+    <div class="alerta" th:each="a : ${alertas}"
+         th:classappend="${a.ruptura} ? 'ruptura' : (${a.vencimento} ? 'validade' : 'risco')">
+
+      <div class="conteudo">
+        <span class="etiqueta" th:if="${a.ruptura}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>
+          RUPTURA
+        </span>
+        <span class="etiqueta" th:if="${a.vencimento}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          VALIDADE
+        </span>
+        <span class="etiqueta" th:if="${a.risco}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+          RISCO
+        </span>
+
+        <span class="prioridade" th:text="${a.prioridade()}">Prioridade alta</span>
+        <span class="produto-nome" th:text="${a.produtoNome}">Produto</span>
+
+        <span class="detalhe" th:if="${!a.vencimento}">
+          Saldo <span th:text="${#numbers.formatDecimal(a.saldo,1,3)}">0</span> &middot;
+          Mínimo <span th:text="${#numbers.formatDecimal(a.estoqueMinimo,1,3)}">0</span>
+          <span th:if="${a.ruptura}"> &middot; Repor hoje</span>
+        </span>
+
+        <span class="detalhe" th:if="${a.vencimento}">
+          Vence em <span th:text="${a.diasParaVencer()}">0</span> dia(s) &middot;
+          <span th:text="${#temporals.format(a.validade,'dd/MM/yyyy')}">--</span>
+        </span>
+      </div>
+
+      <form th:action="@{'/alertas/resolver/' + ${a.id}}" method="post" sec:authorize="hasRole('ADMIN')">
+        <button class="botao-linha" type="submit">Marcar como resolvido</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

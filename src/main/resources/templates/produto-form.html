@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${edicao} ? 'Editar produto - Giro Certo' : 'Novo produto - Giro Certo'">Produto</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<header th:replace="~{fragmentos :: topo}"></header>
+<nav th:replace="~{fragmentos :: menu('produtos')}"></nav>
+
+<main>
+  <p class="subtitulo">
+    <a th:href="@{/}">Início</a> &gt; <a th:href="@{/produtos}">Produtos</a> &gt;
+    <span th:text="${edicao} ? 'Editar' : 'Novo'">Novo</span>
+  </p>
+  <h1 th:text="${edicao} ? 'Editar produto' : 'Novo produto'">Novo produto</h1>
+
+  <div class="faixa erro" th:if="${erro}">
+    <span class="simbolo" aria-hidden="true">!</span>
+    <div><strong th:text="${erro}">Revise os campos.</strong></div>
+  </div>
+
+  <form class="painel" th:action="${edicao} ? @{'/produtos/' + ${form.id}} : @{/produtos}"
+        th:object="${form}" method="post" novalidate>
+
+    <div class="grade-campos">
+      <div>
+        <label for="codigoBarras">Código de barras</label>
+        <input class="campo" id="codigoBarras" th:field="*{codigoBarras}" maxlength="14" autocomplete="off"
+               th:classappend="${#fields.hasErrors('codigoBarras')} ? 'erro'"
+               th:attr="aria-describedby=${#fields.hasErrors('codigoBarras')} ? 'erro-codigo' : null">
+        <p class="ajuda">Até 14 dígitos, como está impresso na embalagem.</p>
+        <p class="erro-campo" id="erro-codigo" th:if="${#fields.hasErrors('codigoBarras')}" th:errors="*{codigoBarras}"></p>
+      </div>
+
+      <div>
+        <label for="nome">Nome do produto</label>
+        <input class="campo" id="nome" th:field="*{nome}" maxlength="120"
+               th:classappend="${#fields.hasErrors('nome')} ? 'erro'">
+        <p class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+      </div>
+
+      <div>
+        <label for="categoria">Categoria</label>
+        <select class="campo" id="categoria" th:field="*{categoria}">
+          <option th:each="c : ${categorias}" th:value="${c}" th:text="${c}">RACAO</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="unidade">Unidade</label>
+        <select class="campo" id="unidade" th:field="*{unidade}">
+          <option value="UN">UN - unidade fechada</option>
+          <option value="KG">KG - venda por quilo</option>
+        </select>
+        <p class="erro-campo" th:if="${#fields.hasErrors('unidade')}" th:errors="*{unidade}"></p>
+      </div>
+
+      <div>
+        <label for="custo">Custo (R$)</label>
+        <input class="campo" id="custo" th:field="*{custo}" inputmode="decimal"
+               th:classappend="${#fields.hasErrors('custo')} ? 'erro'">
+        <p class="erro-campo" th:if="${#fields.hasErrors('custo')}" th:errors="*{custo}"></p>
+      </div>
+
+      <div>
+        <label for="preco">Preço de venda (R$)</label>
+        <input class="campo" id="preco" th:field="*{preco}" inputmode="decimal"
+               th:classappend="${#fields.hasErrors('preco')} ? 'erro'">
+        <p class="erro-campo" th:if="${#fields.hasErrors('preco')}" th:errors="*{preco}"></p>
+      </div>
+
+      <div>
+        <label for="estoqueMinimo">Estoque mínimo</label>
+        <input class="campo" id="estoqueMinimo" th:field="*{estoqueMinimo}" inputmode="decimal">
+        <p class="ajuda">Abaixo deste valor o sistema abre um alerta de risco de ruptura.</p>
+      </div>
+
+      <div>
+        <label for="validade">Validade</label>
+        <input class="campo" type="date" id="validade" th:field="*{validade}"
+               th:classappend="${#fields.hasErrors('validade')} ? 'erro'">
+        <p class="ajuda">Obrigatória para medicamento e petisco.</p>
+        <p class="erro-campo" th:if="${#fields.hasErrors('validade')}" th:errors="*{validade}"></p>
+      </div>
+
+      <div th:unless="${edicao}" class="largo">
+        <label for="saldoInicial">Saldo inicial</label>
+        <input class="campo" id="saldoInicial" th:field="*{saldoInicial}" inputmode="decimal">
+        <p class="ajuda">Quantidade que já existe na prateleira hoje.</p>
+      </div>
+    </div>
+
+    <div class="acoes">
+      <button class="botao primario" type="submit" th:text="${edicao} ? 'Salvar alterações' : 'Salvar produto'">Salvar</button>
+      <a class="botao secundario" th:href="@{/produtos}">Cancelar</a>
+    </div>
+  </form>
+</main>
+
+<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

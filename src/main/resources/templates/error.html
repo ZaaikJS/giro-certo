@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algo deu errado - Giro Certo</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<header th:replace="~{fragmentos :: topo}"></header>
+<nav th:replace="~{fragmentos :: menu('')}"></nav>
+
+<main>
+  <h1>Não foi possível concluir a operação</h1>
+  <p class="subtitulo">Tente novamente. Se o problema continuar, avise o administrador do sistema.</p>
+
+  <div class="painel">
+    <h2 th:text="${status != null} ? 'Código ' + ${status} : 'Erro'">Erro</h2>
+    <p class="ajuda" th:text="${mensagem} ?: 'O endereço acessado não existe ou você não tem permissão.'">
+      Mensagem.
+    </p>
+    <div class="acoes">
+      <a class="botao primario" th:href="@{/}">Voltar ao início</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

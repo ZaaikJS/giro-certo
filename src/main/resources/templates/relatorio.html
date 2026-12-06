@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório - Giro Certo</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<header th:replace="~{fragmentos :: topo}"></header>
+<nav th:replace="~{fragmentos :: menu('relatorio')}"></nav>
+
+<main>
+  <p class="subtitulo"><a th:href="@{/}">Início</a> &gt; Relatório</p>
+  <h1>Giro do período</h1>
+  <p class="subtitulo">
+    De <span th:text="${#temporals.format(inicio,'dd/MM/yyyy')}">--</span>
+    a <span th:text="${#temporals.format(fim,'dd/MM/yyyy')}">--</span>
+  </p>
+
+  <form class="painel" th:action="@{/relatorio}" method="get"
+        style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+    <div>
+      <label for="inicio">Início</label>
+      <input class="campo" type="date" id="inicio" name="inicio" th:value="${inicio}">
+    </div>
+    <div>
+      <label for="fim">Fim</label>
+      <input class="campo" type="date" id="fim" name="fim" th:value="${fim}">
+    </div>
+    <button class="botao secundario" type="submit">Aplicar período</button>
+  </form>
+
+  <div class="painel">
+    <h2>Total movimentado em vendas: R$
+      <span th:text="${#numbers.formatDecimal(relatorio.total,1,2)}">0,00</span></h2>
+
+    <p class="ajuda" th:if="${relatorio.vazio()}">
+      Nenhuma venda registrada neste período.
+    </p>
+
+    <table th:unless="${relatorio.vazio()}">
+      <thead>
+      <tr>
+        <th scope="col">Produto</th>
+        <th scope="col">Classe ABC</th>
+        <th scope="col" class="num">Quantidade</th>
+        <th scope="col" class="num">Valor movimentado</th>
+        <th scope="col" class="num">Acumulado</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="l : ${relatorio.linhas}">
+        <td th:text="${l.nome}">Produto</td>
+        <td th:text="${l.classe}">A</td>
+        <td class="num" th:text="${#numbers.formatDecimal(l.quantidade,1,3)} + ' ' + ${l.unidade}">0</td>
+        <td class="num" th:text="'R$ ' + ${#numbers.formatDecimal(l.movimentado,1,2)}">R$ 0,00</td>
+        <td class="num" th:text="${#numbers.formatDecimal(l.acumuladoPercentual,1,1)} + '%'">0%</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <p class="ajuda" style="margin-top:14px;">
+      Classe A: itens que somam até 80% do valor movimentado. Classe B: até 95%. Classe C: o restante.
+    </p>
+  </div>
+</main>
+
+<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

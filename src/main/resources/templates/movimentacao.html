@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrar movimentação - Giro Certo</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<header th:replace="~{fragmentos :: topo}"></header>
+<nav th:replace="~{fragmentos :: menu('movimentacao')}"></nav>
+
+<main>
+  <p class="subtitulo"><a th:href="@{/}">Início</a> &gt; Registrar movimentação</p>
+  <h1>Registrar movimentação</h1>
+
+  <div class="faixa sucesso" th:if="${sucesso}">
+    <span class="simbolo" aria-hidden="true">&#10003;</span>
+    <div><strong th:text="${sucesso}">Saída registrada.</strong>
+      <span>O campo de código está pronto para a próxima venda.</span></div>
+  </div>
+
+  <div class="faixa erro" th:if="${erro}">
+    <span class="simbolo" aria-hidden="true">!</span>
+    <div><strong th:text="${erro}">Mensagem de erro</strong></div>
+  </div>
+
+  <form th:action="@{/movimentacao}" method="post" th:object="${form}">
+    <div class="colunas">
+      <section class="painel" style="margin-top:0;">
+        <h2>Produto</h2>
+
+        <label for="codigoBarras">Código de barras</label>
+        <input class="campo" id="codigoBarras" th:field="*{codigoBarras}" autofocus
+               inputmode="numeric" autocomplete="off" required
+               th:classappend="${#fields.hasErrors('codigoBarras')} ? 'erro'"
+               th:attr="aria-describedby=${#fields.hasErrors('codigoBarras')} ? 'erro-codigo' : 'ajuda-codigo'">
+        <p class="ajuda" id="ajuda-codigo">Aponte o leitor para o código ou digite e pressione Enter.</p>
+        <p class="erro-campo" id="erro-codigo" th:if="${#fields.hasErrors('codigoBarras')}"
+           th:errors="*{codigoBarras}"></p>
+
+        <div class="resumo" style="display:block;margin-top:16px;" th:if="${produto}">
+          <strong class="produto-nome" th:text="${produto.nome}">Produto</strong>
+          <p class="detalhe" style="margin-top:6px;">
+            Unidade <span th:text="${produto.unidade}">UN</span> &middot;
+            Saldo <strong th:text="${#numbers.formatDecimal(produto.saldo,1,3)}">0</strong> &middot;
+            Preço R$ <span th:text="${#numbers.formatDecimal(produto.preco,1,2)}">0,00</span>
+            <span th:if="${produto.validade != null}">
+              &middot; Validade <span th:text="${#temporals.format(produto.validade,'dd/MM/yyyy')}">--</span>
+            </span>
+          </p>
+          <p class="detalhe">Estoque mínimo <span th:text="${#numbers.formatDecimal(produto.estoqueMinimo,1,3)}">0</span></p>
+        </div>
+
+        <p class="ajuda" th:unless="${produto}" style="margin-top:14px;">
+          O cartão do produto aparece aqui depois da leitura do código.
+        </p>
+      </section>
+
+      <section class="painel" style="margin-top:0;">
+        <h2>Movimentação</h2>
+
+        <label for="tipo">Tipo de movimentação</label>
+        <select class="campo" id="tipo" th:field="*{tipo}">
+          <option value="SAIDA">Saída (venda no balcão)</option>
+          <option value="ENTRADA">Entrada (compra do distribuidor)</option>
+          <option value="AJUSTE">Ajuste de inventário</option>
+        </select>
+
+        <div style="margin-top:16px;">
+          <label for="quantidade">Quantidade</label>
+          <input class="campo" id="quantidade" th:field="*{quantidade}" inputmode="decimal"
+                 th:classappend="${#fields.hasErrors('quantidade')} ? 'erro'">
+          <p class="ajuda">Use 1 para pacote fechado e 0,5 para quilo.</p>
+          <p class="erro-campo" th:if="${#fields.hasErrors('quantidade')}" th:errors="*{quantidade}"></p>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label for="saldoContado">Saldo contado (somente para ajuste de inventário)</label>
+          <input class="campo" id="saldoContado" th:field="*{saldoContado}" inputmode="decimal">
+          <p class="ajuda">Informe o saldo conferido na prateleira. A diferença vira um ajuste registrado.</p>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label for="observacao">Justificativa do ajuste</label>
+          <input class="campo" id="observacao" th:field="*{observacao}" maxlength="200">
+          <p class="ajuda">Obrigatória apenas quando o tipo for ajuste de inventário.</p>
+        </div>
+
+        <div class="acoes">
+          <button class="botao primario" type="submit">Confirmar movimentação</button>
+          <a class="botao secundario" th:href="@{/}">Cancelar</a>
+        </div>
+      </section>
+    </div>
+  </form>
+</main>
+
+<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

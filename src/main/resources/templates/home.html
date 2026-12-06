@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Início - Giro Certo</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<header th:replace="~{fragmentos :: topo}"></header>
+<nav th:replace="~{fragmentos :: menu('inicio')}"></nav>
+
+<main>
+  <h1>O que você quer fazer?</h1>
+  <p class="subtitulo">Escolha uma ação para começar.</p>
+
+  <div class="faixa sucesso" th:if="${sucesso}">
+    <span class="simbolo" aria-hidden="true">&#10003;</span>
+    <div><strong th:text="${sucesso}">Mensagem</strong></div>
+  </div>
+
+  <div class="cartoes">
+    <a class="cartao principal" th:href="@{/movimentacao}">
+      <div class="icone">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
+      </div>
+      <div>
+        <h2>Registrar movimentação</h2>
+        <p>Baixa de venda e entrada de mercadoria</p>
+        <span class="selo">Ação principal</span>
+      </div>
+    </a>
+
+    <a class="cartao" th:href="@{/produtos}">
+      <div class="icone">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/></svg>
+      </div>
+      <div>
+        <h2>Produtos</h2>
+        <p>Cadastro e consulta</p>
+      </div>
+    </a>
+
+    <a class="cartao" th:href="@{/alertas}">
+      <div class="icone">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>
+      </div>
+      <div>
+        <h2>Alertas</h2>
+        <p><span th:text="${alertas}">0</span> pendências abertas</p>
+      </div>
+    </a>
+
+    <a class="cartao" th:href="@{/relatorio}">
+      <div class="icone">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+      </div>
+      <div>
+        <h2>Relatório</h2>
+        <p>Giro do período</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="painel">
+    <h2>Resumo da loja</h2>
+    <div class="resumos" style="margin-top:0;">
+      <div class="destaque"><strong th:text="${produtos}">0</strong> produtos ativos</div>
+      <div class="destaque"><strong th:text="${movimentos}">0</strong> movimentações registradas</div>
+      <div class="destaque"><strong th:text="${alertas}">0</strong> alertas abertos</div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

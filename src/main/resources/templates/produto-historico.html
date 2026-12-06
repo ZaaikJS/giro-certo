@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${produto.nome} + ' - Giro Certo'">Histórico</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<header th:replace="~{fragmentos :: topo}"></header>
+<nav th:replace="~{fragmentos :: menu('produtos')}"></nav>
+
+<main>
+  <p class="subtitulo">
+    <a th:href="@{/}">Início</a> &gt; <a th:href="@{/produtos}">Produtos</a> &gt; Histórico
+  </p>
+  <h1 th:text="${produto.nome}">Produto</h1>
+  <p class="subtitulo">
+    Código <span th:text="${produto.codigoBarras}">0</span> &middot;
+    unidade <span th:text="${produto.unidade}">UN</span> &middot;
+    preço R$ <span th:text="${#numbers.formatDecimal(produto.preco,1,2)}">0,00</span>
+  </p>
+
+  <div class="faixa sucesso" th:if="${sucesso}">
+    <span class="simbolo" aria-hidden="true">&#10003;</span>
+    <div><strong th:text="${sucesso}">Mensagem</strong></div>
+  </div>
+
+  <div class="resumos">
+    <div class="resumo"><span class="num" th:text="${#numbers.formatDecimal(produto.saldo,1,3)}">0</span>
+      <span class="rot">saldo atual</span></div>
+    <div class="resumo"><span class="num" th:text="${#numbers.formatDecimal(produto.estoqueMinimo,1,3)}">0</span>
+      <span class="rot">estoque mínimo</span></div>
+    <div class="resumo"><span class="num"
+      th:text="${produto.validade != null ? #temporals.format(produto.validade,'dd/MM/yyyy') : '-'}">-</span>
+      <span class="rot">validade</span></div>
+  </div>
+
+  <div class="painel">
+    <h2>Últimas movimentações</h2>
+    <p class="ajuda" th:if="${#lists.isEmpty(movimentos)}">Este produto ainda não tem movimentação registrada.</p>
+    <table th:unless="${#lists.isEmpty(movimentos)}">
+      <thead>
+      <tr>
+        <th scope="col">Data</th>
+        <th scope="col">Tipo</th>
+        <th scope="col" class="num">Quantidade</th>
+        <th scope="col" class="num">Saldo após</th>
+        <th scope="col">Origem</th>
+        <th scope="col">Observação</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="m : ${movimentos}">
+        <td th:text="${#temporals.format(m.criadoEm,'dd/MM/yyyy HH:mm')}">--</td>
+        <td th:text="${m.tipo}">SAIDA</td>
+        <td class="num" th:text="${#numbers.formatDecimal(m.quantidade,1,3)}">0</td>
+        <td class="num" th:text="${#numbers.formatDecimal(m.saldoApos,1,3)}">0</td>
+        <td th:text="${m.origem}">PDV</td>
+        <td th:text="${m.observacao} ?: '-'">-</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="acoes">
+      <a class="botao primario" th:href="@{/movimentacao(codigo=${produto.codigoBarras})}">Registrar movimentação</a>
+      <a class="botao secundario" th:href="@{/produtos}">Voltar aos produtos</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

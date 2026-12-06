@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trocar senha - Giro Certo</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<header th:replace="~{fragmentos :: topo}"></header>
+<nav th:replace="~{fragmentos :: menu('senha')}"></nav>
+
+<main>
+  <p class="subtitulo"><a th:href="@{/}">Início</a> &gt; Senha</p>
+  <h1>Trocar senha</h1>
+  <p class="subtitulo">A senha é gravada apenas como hash. Nada fica em texto no banco.</p>
+
+  <div class="faixa erro" th:if="${erro}">
+    <span class="simbolo" aria-hidden="true">!</span>
+    <div><strong th:text="${erro}">Erro</strong></div>
+  </div>
+
+  <form class="painel" th:action="@{/senha}" method="post" style="max-width:520px;">
+    <div style="margin-bottom:16px;">
+      <label for="senhaAtual">Senha atual</label>
+      <input class="campo" type="password" id="senhaAtual" name="senhaAtual" autocomplete="current-password" required>
+    </div>
+    <div style="margin-bottom:16px;">
+      <label for="novaSenha">Nova senha</label>
+      <input class="campo" type="password" id="novaSenha" name="novaSenha" minlength="8"
+             autocomplete="new-password" required>
+      <p class="ajuda">Mínimo de 8 caracteres.</p>
+    </div>
+    <div>
+      <label for="confirmacao">Confirmar nova senha</label>
+      <input class="campo" type="password" id="confirmacao" name="confirmacao" minlength="8"
+             autocomplete="new-password" required>
+    </div>
+    <div class="acoes">
+      <button class="botao primario" type="submit">Salvar nova senha</button>
+      <a class="botao secundario" th:href="@{/}">Cancelar</a>
+    </div>
+  </form>
+</main>
+
+<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>
