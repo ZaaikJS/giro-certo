@@ -31,12 +31,17 @@ public class RelatorioService {
         BigDecimal acumulado = BigDecimal.ZERO;
         for (GiroItem item : itens) {
             BigDecimal valor = item.movimentado() == null ? BigDecimal.ZERO : item.movimentado();
+            BigDecimal acumuladoAnterior = total.compareTo(BigDecimal.ZERO) == 0
+                    ? BigDecimal.ZERO
+                    : acumulado.multiply(BigDecimal.valueOf(100)).divide(total, 1, RoundingMode.HALF_UP);
             acumulado = acumulado.add(valor);
             BigDecimal percentual = total.compareTo(BigDecimal.ZERO) == 0
                     ? BigDecimal.ZERO
                     : acumulado.multiply(BigDecimal.valueOf(100)).divide(total, 1, RoundingMode.HALF_UP);
-            String classe = percentual.compareTo(BigDecimal.valueOf(80)) <= 0 ? "A"
-                    : percentual.compareTo(BigDecimal.valueOf(95)) <= 0 ? "B" : "C";
+            // A classe olha o acumulado ANTES do item: assim o primeiro item que
+            // sozinho passa de 80% continua sendo A, e nao escorrega para B.
+            String classe = acumuladoAnterior.compareTo(BigDecimal.valueOf(80)) < 0 ? "A"
+                    : acumuladoAnterior.compareTo(BigDecimal.valueOf(95)) < 0 ? "B" : "C";
             linhas.add(new Linha(item.nome(), item.unidade(), item.quantidade(), valor, percentual, classe));
         }
         return new Relatorio(inicio, fim, total, linhas);
