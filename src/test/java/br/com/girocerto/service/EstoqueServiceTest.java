@@ -78,7 +78,7 @@ class EstoqueServiceTest {
         estoque.registrarSaida(id, BigDecimal.ONE, usuarioId, "PDV");
 
         assertThat(alertas.listar(null))
-                .filteredOn(a -> a.produtoId() == id && "RISCO".equals(a.tipo()))
+                .filteredOn(a -> a.produtoId() == id && a.tipo() == br.com.girocerto.domain.TipoAlerta.RISCO)
                 .hasSize(1);
     }
 
@@ -110,7 +110,7 @@ class EstoqueServiceTest {
     void entradaResolveAlerta() {
         long id = produto("555", "UN", "2", "5");
         estoque.registrarSaida(id, BigDecimal.ONE, usuarioId, "PDV");
-        assertThat(alertas.listar(null)).anyMatch(a -> "RISCO".equals(a.tipo()));
+        assertThat(alertas.listar(null)).anyMatch(a -> a.tipo() == br.com.girocerto.domain.TipoAlerta.RISCO);
 
         estoque.registrarEntrada(id, new BigDecimal("10"), usuarioId, "COMPRA");
 
@@ -141,6 +141,6 @@ class EstoqueServiceTest {
 
         alertas.sincronizarValidades();
 
-        assertThat(alertas.listar(null)).anyMatch(a -> "VALIDADE".equals(a.tipo()));
+        assertThat(alertas.listar(null)).anyMatch(a -> a.tipo() == br.com.girocerto.domain.TipoAlerta.VALIDADE);
     }
 }

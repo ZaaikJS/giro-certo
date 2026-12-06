@@ -2,7 +2,7 @@ package br.com.girocerto.web;
 
 import br.com.girocerto.domain.Produto;
 import br.com.girocerto.repository.ProdutoRepository;
-import br.com.girocerto.service.EstoqueService;
+import br.com.girocerto.service.MovimentacaoService;
 import br.com.girocerto.service.RegraNegocioException;
 import br.com.girocerto.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.math.BigDecimal;
 import java.util.Optional;
 
 @Controller
@@ -26,12 +25,13 @@ import java.util.Optional;
 public class MovimentacaoController {
 
     private final ProdutoRepository produtos;
-    private final EstoqueService estoque;
+    private final MovimentacaoService movimentacoes;
     private final UsuarioService usuarios;
 
-    public MovimentacaoController(ProdutoRepository produtos, EstoqueService estoque, UsuarioService usuarios) {
+    public MovimentacaoController(ProdutoRepository produtos, MovimentacaoService movimentacoes,
+                                  UsuarioService usuarios) {
         this.produtos = produtos;
-        this.estoque = estoque;
+        this.movimentacoes = movimentacoes;
         this.usuarios = usuarios;
     }
 
@@ -62,39 +62,21 @@ public class MovimentacaoController {
                     "Produto não encontrado. Confira o código ou cadastre o item.");
         }
         if (resultado.hasErrors()) {
-            return comErro(model, form, encontrado.orElse(null));
+            return comErro(model, form, encontrado.orElse(null), null);
         }
 
         Produto produto = encontrado.get();
         long usuarioId = usuarios.idDoUsuario(autenticacao.getName());
 
         try {
-            BigDecimal saldo;
-            String mensagem;
-            switch (form.getTipo()) {
-                case "ENTRADA" -> {
-                    saldo = estoque.registrarEntrada(produto.id(), form.getQuantidade(), usuarioId, "COMPRA");
-                    mensagem = "Entrada registrada. Novo saldo: " + formatar(saldo);
-                }
-                case "AJUSTE" -> {
-                    saldo = estoque.registrarAjuste(produto.id(), form.getSaldoContado(), usuarioId,
-                            form.getObservacao());
-                    mensagem = "Inventário ajustado. Novo saldo: " + formatar(saldo);
-                }
-                default -> {
-                    saldo = estoque.registrarSaida(produto.id(), form.getQuantidade(), usuarioId, "PDV");
-                    mensagem = "Saída registrada. Novo saldo: " + formatar(saldo);
-                }
-            }
-            redirect.addFlashAttribute("sucesso", mensagem);
+            MovimentacaoService.Resultado r = movimentacoes.registrar(
+                    form.getTipo(), produto.id(), form.getQuantidade(),
+                    form.getSaldoContado(), form.getObservacao(), usuarioId);
+            redirect.addFlashAttribute("sucesso", r.mensagem());
             return "redirect:/movimentacao";
-        } catch (RegraNegocioException e) {
+        } catch (RegraNegocioException | IllegalArgumentException e) {
             return comErro(model, form, produto, e.getMessage());
         }
-    }
-
-    private String comErro(Model model, MovimentacaoForm form, Produto produto) {
-        return comErro(model, form, produto, null);
     }
 
     private String comErro(Model model, MovimentacaoForm form, Produto produto, String mensagem) {
@@ -104,9 +86,5 @@ public class MovimentacaoController {
         }
         model.addAttribute("erro", mensagem == null ? "Confira os dados informados." : mensagem);
         return "movimentacao";
-    }
-
-    private String formatar(BigDecimal valor) {
-        return valor.stripTrailingZeros().toPlainString();
     }
 }

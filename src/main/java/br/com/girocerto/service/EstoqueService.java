@@ -1,6 +1,7 @@
 package br.com.girocerto.service;
 
 import br.com.girocerto.domain.Produto;
+import br.com.girocerto.domain.TipoMovimento;
 import br.com.girocerto.repository.MovimentoRepository;
 import br.com.girocerto.repository.ProdutoRepository;
 import org.springframework.stereotype.Service;
@@ -35,7 +36,8 @@ public class EstoqueService {
         }
 
         BigDecimal novoSaldo = saldoAtual.subtract(quantidade).setScale(3, RoundingMode.HALF_UP);
-        movimentos.inserir(produtoId, "SAIDA", quantidade, novoSaldo, origem, usuarioId, null);
+        movimentos.inserir(produtoId, TipoMovimento.SAIDA, quantidade, novoSaldo,
+                origemOuPadrao(origem, "PDV"), usuarioId, null);
         produtos.atualizarSaldo(produtoId, novoSaldo);
         alertas.sincronizarPorSaldo(produto, novoSaldo);
         return novoSaldo;
@@ -48,7 +50,8 @@ public class EstoqueService {
 
         BigDecimal saldoAtual = produtos.saldoAtual(produtoId);
         BigDecimal novoSaldo = saldoAtual.add(quantidade).setScale(3, RoundingMode.HALF_UP);
-        movimentos.inserir(produtoId, "ENTRADA", quantidade, novoSaldo, origem, usuarioId, null);
+        movimentos.inserir(produtoId, TipoMovimento.ENTRADA, quantidade, novoSaldo,
+                origemOuPadrao(origem, "COMPRA"), usuarioId, null);
         produtos.atualizarSaldo(produtoId, novoSaldo);
         alertas.resolverPorSaldo(produtoId, novoSaldo, produto.estoqueMinimo());
         return novoSaldo;
@@ -66,7 +69,7 @@ public class EstoqueService {
 
         BigDecimal saldoAtual = produtos.saldoAtual(produtoId);
         BigDecimal diferenca = saldoContado.subtract(saldoAtual).abs();
-        String tipo = saldoContado.compareTo(saldoAtual) >= 0 ? "ENTRADA" : "SAIDA";
+        TipoMovimento tipo = saldoContado.compareTo(saldoAtual) >= 0 ? TipoMovimento.ENTRADA : TipoMovimento.SAIDA;
 
         if (diferenca.compareTo(BigDecimal.ZERO) > 0) {
             movimentos.inserir(produtoId, tipo, diferenca, saldoContado, "INVENTARIO", usuarioId,
@@ -90,6 +93,10 @@ public class EstoqueService {
             throw new RegraNegocioException(
                     "Este produto é vendido por unidade fechada. Use quantidade inteira, como 1.");
         }
+    }
+
+    private String origemOuPadrao(String origem, String padrao) {
+        return origem == null || origem.isBlank() ? padrao : origem;
     }
 
     static String formatar(BigDecimal valor) {

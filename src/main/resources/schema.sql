@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS movimento (
 );
 
 CREATE INDEX IF NOT EXISTS ix_movimento_produto_data ON movimento (produto_id, criado_em);
+CREATE INDEX IF NOT EXISTS ix_movimento_data ON movimento (criado_em);
 
 CREATE TABLE IF NOT EXISTS alerta (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,6 +53,8 @@ CREATE TABLE IF NOT EXISTS alerta (
 CREATE UNIQUE INDEX IF NOT EXISTS ux_alerta_aberto
     ON alerta (produto_id, tipo)
     WHERE status = 'ABERTO';
+
+CREATE INDEX IF NOT EXISTS ix_alerta_status ON alerta (status, tipo);
 
 CREATE TABLE IF NOT EXISTS parametro (
     chave         TEXT PRIMARY KEY,

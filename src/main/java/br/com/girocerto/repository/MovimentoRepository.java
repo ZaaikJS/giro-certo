@@ -1,6 +1,7 @@
 package br.com.girocerto.repository;
 
 import br.com.girocerto.domain.Movimento;
+import br.com.girocerto.domain.TipoMovimento;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -9,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class MovimentoRepository {
@@ -24,7 +26,7 @@ public class MovimentoRepository {
     private static final RowMapper<Movimento> MAPPER = (rs, i) -> new Movimento(
             rs.getLong("id"),
             rs.getLong("produto_id"),
-            rs.getString("tipo"),
+            TipoMovimento.valueOf(rs.getString("tipo")),
             rs.getBigDecimal("quantidade"),
             rs.getBigDecimal("saldo_apos"),
             rs.getString("origem"),
@@ -32,13 +34,13 @@ public class MovimentoRepository {
             rs.getString("observacao"),
             LocalDateTime.parse(rs.getString("criado_em").replace(' ', 'T')));
 
-    public void inserir(long produtoId, String tipo, BigDecimal quantidade, BigDecimal saldoApos,
+    public void inserir(long produtoId, TipoMovimento tipo, BigDecimal quantidade, BigDecimal saldoApos,
                         String origem, long usuarioId, String observacao) {
         jdbc.update("""
                 INSERT INTO movimento (produto_id, tipo, quantidade, saldo_apos, origem,
                                        usuario_id, observacao, criado_em)
                 VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now','localtime'))
-                """, produtoId, tipo, quantidade, saldoApos, origem, usuarioId, observacao);
+                """, produtoId, tipo.name(), quantidade, saldoApos, origem, usuarioId, observacao);
     }
 
     public List<Movimento> ultimosDoProduto(long produtoId, int limite) {
@@ -69,6 +71,10 @@ public class MovimentoRepository {
     public long totalMovimentos() {
         Long n = jdbc.queryForObject("SELECT COUNT(*) FROM movimento", Long.class);
         return n == null ? 0 : n;
+    }
+
+    public Optional<Movimento> ultimoDoProduto(long produtoId) {
+        return ultimosDoProduto(produtoId, 1).stream().findFirst();
     }
 
     public record GiroItem(long produtoId, String nome, String unidade,

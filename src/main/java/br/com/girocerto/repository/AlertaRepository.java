@@ -1,6 +1,7 @@
 package br.com.girocerto.repository;
 
 import br.com.girocerto.domain.Alerta;
+import br.com.girocerto.domain.TipoAlerta;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -22,7 +23,7 @@ public class AlertaRepository {
             rs.getLong("id"),
             rs.getLong("produto_id"),
             rs.getString("produto_nome"),
-            rs.getString("tipo"),
+            TipoAlerta.valueOf(rs.getString("tipo")),
             rs.getString("status"),
             rs.getBigDecimal("saldo"),
             rs.getBigDecimal("estoque_minimo"),
@@ -38,8 +39,8 @@ public class AlertaRepository {
               JOIN produto p ON p.id = a.produto_id
             """;
 
-    public List<Alerta> abertos(String tipo) {
-        String filtro = tipo == null || tipo.isBlank() ? "" : tipo;
+    public List<Alerta> abertos(TipoAlerta tipo) {
+        String filtro = tipo == null ? "" : tipo.name();
         return jdbc.query(SELECT + """
                  WHERE a.status = 'ABERTO' AND (? = '' OR a.tipo = ?)
                  ORDER BY CASE a.tipo WHEN 'RUPTURA' THEN 0 WHEN 'VALIDADE' THEN 1 ELSE 2 END,
@@ -52,14 +53,14 @@ public class AlertaRepository {
     }
 
     /** Insere o alerta se ainda nao existir um aberto do mesmo tipo para o produto. */
-    public void abrir(long produtoId, String tipo) {
+    public void abrir(long produtoId, TipoAlerta tipo) {
         jdbc.update("""
                 INSERT INTO alerta (produto_id, tipo, status, gerado_em)
                 SELECT ?, ?, 'ABERTO', datetime('now','localtime')
                  WHERE NOT EXISTS (
                        SELECT 1 FROM alerta
                         WHERE produto_id = ? AND tipo = ? AND status = 'ABERTO')
-                """, produtoId, tipo, produtoId, tipo);
+                """, produtoId, tipo.name(), produtoId, tipo.name());
     }
 
     public int resolver(long alertaId, long usuarioId) {
@@ -72,12 +73,12 @@ public class AlertaRepository {
                 """, usuarioId, alertaId);
     }
 
-    public int resolverPorProduto(long produtoId, String tipo) {
+    public int resolverPorProduto(long produtoId, TipoAlerta tipo) {
         return jdbc.update("""
                 UPDATE alerta
                    SET status = 'RESOLVIDO', resolvido_em = datetime('now','localtime')
                  WHERE produto_id = ? AND tipo = ? AND status = 'ABERTO'
-                """, produtoId, tipo);
+                """, produtoId, tipo.name());
     }
 
     public long contarAbertos() {
