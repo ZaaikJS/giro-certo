@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar - Giro Certo</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<div class="login-tela">
+  <main class="login-cartao" style="padding:0;border:none;max-width:420px;">
+    <div class="marca-login">
+      <strong>Giro Certo</strong>
+      <span>Casa de Ração - Quase Tudo</span>
+    </div>
+
+    <h1>Entrar no sistema</h1>
+    <p class="subtitulo" style="margin-bottom:20px;">Use o usuário e a senha cadastrados.</p>
+
+    <div class="faixa erro" th:if="${param.erro}">
+      <span class="simbolo" aria-hidden="true">!</span>
+      <div><strong>Usuário ou senha inválidos.</strong>
+        <span>Confira os dados e tente novamente.</span></div>
+    </div>
+
+    <div class="faixa sucesso" th:if="${param.saida}">
+      <span class="simbolo" aria-hidden="true">&#10003;</span>
+      <div><strong>Sessão encerrada.</strong>
+        <span>Você saiu do sistema com segurança.</span></div>
+    </div>
+
+    <form th:action="@{/login}" method="post" style="margin-top:18px;">
+      <div style="margin-bottom:16px;">
+        <label for="username">Usuário</label>
+        <input class="campo" id="username" name="username" autocomplete="username" required autofocus>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label for="password">Senha</label>
+        <input class="campo" type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button class="botao primario" type="submit" style="width:100%;margin-top:14px;">Entrar</button>
+    </form>
+
+    <p class="ajuda" style="margin-top:18px;">Esqueceu a senha? Fale com o administrador da loja.</p>
+  </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<header class="topo" th:fragment="topo">
+  <div class="marca">
+    <strong>Giro Certo</strong>
+    <span>Casa de Ração - Quase Tudo</span>
+  </div>
+  <div class="topo-direita">
+    <span sec:authentication="name">operadora</span>
+    <a class="pilula" href="/alertas" th:text="${alertasAbertos != null ? alertasAbertos + ' alertas abertos' : 'Alertas'}">Alertas</a>
+    <form th:action="@{/logout}" method="post" style="margin:0">
+      <button class="botao-sair" type="submit">Sair</button>
+    </form>
+  </div>
+</header>
+
+<nav class="menu" th:fragment="menu(ativo)">
+  <a th:href="@{/}" th:classappend="${ativo == 'inicio'} ? 'ativo'">Início</a>
+  <a th:href="@{/movimentacao}" th:classappend="${ativo == 'movimentacao'} ? 'ativo'">Movimentação</a>
+  <a th:href="@{/produtos}" th:classappend="${ativo == 'produtos'} ? 'ativo'">Produtos</a>
+  <a th:href="@{/alertas}" th:classappend="${ativo == 'alertas'} ? 'ativo'">Alertas</a>
+  <a th:href="@{/relatorio}" th:classappend="${ativo == 'relatorio'} ? 'ativo'">Relatório</a>
+  <a sec:authorize="hasRole('ADMIN')" th:href="@{/senha}" th:classappend="${ativo == 'senha'} ? 'ativo'">Senha</a>
+</nav>
+
+<footer class="rodape" th:fragment="rodape">
+  Versão 0.1 &middot; funciona offline &middot; banco local
+</footer>
+
+</body>
+</html>
