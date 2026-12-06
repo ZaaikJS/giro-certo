@@ -1,0 +1,20 @@
+target/
+dados/
+run.log
+run.err
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Sistema
+Thumbs.db
+.DS_Store
