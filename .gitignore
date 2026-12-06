@@ -18,3 +18,7 @@ run.err
 # Sistema
 Thumbs.db
 .DS_Store
+
+# logs locais de execucao
+shots.log
+shots.err
